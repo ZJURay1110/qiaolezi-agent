@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巧乐兹志愿顾问</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="titlebar">
+        <span class="titlebar-title">
+            🎓 巧乐兹志愿顾问
+        </span>
+        <div class="titlebar-controls">
+            <button class="titlebar-btn" onclick="apiBridge && apiBridge.minimize_window()" title="最小化">─</button>
+            <button class="titlebar-btn" onclick="apiBridge && apiBridge.toggle_maximize()" title="最大化/还原">□</button>
+            <button class="titlebar-btn titlebar-close" onclick="apiBridge && apiBridge.close_window()" title="关闭">✕</button>
+        </div>
+    </div>
+
+    <div class="app-body">
+        <!-- 侧边栏/状态栏 -->
+        <div id="sidebar">
+            <h2 class="sidebar-header">控制面板</h2>
+            <button id="btn-settings" class="btn-primary btn-full-width">⚙️ 配置 API Key</button>
+            <button id="btn-reset" class="btn-secondary btn-full-width" style="margin-bottom: 20px;">清空对话</button>
+            
+            <div class="status-panel">
+                <h3 style="font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase;">采集状态</h3>
+                <ul id="slots-list" style="list-style: none; padding: 0;">
+                    <li class="history-item">🔲 省份: <br><small style="color: var(--zju-blue);">(未填)</small></li>
+                    <li class="history-item">🔲 分数/位次: <br><small style="color: var(--zju-blue);">(未填)</small></li>
+                    <li class="history-item">🔲 选科: <br><small style="color: var(--zju-blue);">(未填)</small></li>
+                    <li class="history-item">🔲 地域偏好: <br><small style="color: var(--zju-blue);">(未填)</small></li>
+                    <li class="history-item">🔲 家庭资源: <br><small style="color: var(--zju-blue);">(未填)</small></li>
+                    <li class="history-item">🔲 核心诉求: <br><small style="color: var(--zju-blue);">(未填)</small></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 主聊天区 -->
+        <div id="contentArea">
+            <div id="chat-messages" class="messages">
+                <div class="message assistant">
+                    <div class="bubble"><strong>巧乐兹老师：</strong>你好！我是巧乐兹，一个干了十几年的志愿规划老炮。说吧，你家孩子（或者你自己）在哪个省？考了多少分？家里是干啥的？</div>
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="cp-row" style="width: 100%;">
+                    <textarea id="chat-input" placeholder="直接描述你的情况，比如：我是湖北物理类580分..."></textarea>
+                    <button id="btn-send" class="btn-primary" style="height: auto; white-space: nowrap;">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-icon">⚙️</span>
+                <h3>配置 API Key</h3>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); font-size: 13px; margin-top: 0; margin-bottom: 15px;">首次使用必须填写 API Key，以连接大模型服务。</p>
+                
+                <div class="modal-field">
+                    <label class="modal-label">服务商 (Provider)</label>
+                    <select id="provider-select">
+                        <option value="deepseek">DeepSeek (推荐)</option>
+                        <option value="qwen">通义千问 (Qwen)</option>
+                        <option value="glm">智谱 (GLM)</option>
+                        <option value="openai">OpenAI</option>
+                        <option value="ollama">Ollama (本地)</option>
+                    </select>
+                </div>
+                
+                <div class="modal-field">
+                    <label class="modal-label">API Key</label>
+                    <input type="password" id="api-key-input" placeholder="sk-...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-save-settings" class="btn-primary">保存并连接</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    
+    <!-- 边缘拉伸热区 -->
+    <div id="resize-handle-s" class="resize-handle edge-s" data-edge="s"></div>
+    <div id="resize-handle-e" class="resize-handle edge-e" data-edge="e"></div>
+    <div id="resize-handle-se" class="resize-handle corner-se" data-edge="se"></div>
+</body>
+</html>
