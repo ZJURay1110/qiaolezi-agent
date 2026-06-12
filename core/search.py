@@ -2,7 +2,7 @@ import urllib.request
 import urllib.parse
 import re
 
-SEARCH_ENGINE = "https://www.baidu.com/s?wd="
+SEARCH_ENGINE = "https://www.sogou.com/web?query="
 
 def web_search(query, max_results=3):
     results = []
@@ -14,31 +14,22 @@ def web_search(query, max_results=3):
         with urllib.request.urlopen(req, timeout=10) as resp:
             html = resp.read().decode("utf-8", errors="ignore")
 
-        urls = re.findall(r'href="(https?://[^"]+)"', html)
-        valid_urls = [u for u in urls if 'baidu.com' not in u and len(u) > 30][:max_results]
-
-        for target_url in valid_urls:
-            try:
-                page_req = urllib.request.Request(target_url, headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-                })
-                with urllib.request.urlopen(page_req, timeout=8) as page_resp:
-                    page_html = page_resp.read().decode("utf-8", errors="ignore")
-                clean = re.sub(r'<script[^>]*>.*?</script>', '', page_html, flags=re.DOTALL)
-                clean = re.sub(r'<style[^>]*>.*?</style>', '', clean, flags=re.DOTALL)
+        snippets = re.findall(r'<div class="vrwrap.*?>(.*?)</div></div>', html, flags=re.DOTALL | re.IGNORECASE)
+        if not snippets:
+            body_match = re.search(r'<body[^>]*>(.*?)</body>', html, flags=re.DOTALL | re.IGNORECASE)
+            if body_match:
+                clean = re.sub(r'<script[^>]*>.*?</script>', ' ', body_match.group(1), flags=re.DOTALL)
+                clean = re.sub(r'<style[^>]*>.*?</style>', ' ', clean, flags=re.DOTALL)
                 clean = re.sub(r'<[^>]+>', ' ', clean)
                 clean = re.sub(r'\s+', ' ', clean).strip()
                 if len(clean) > 100:
                     results.append(clean[:500] + "...")
-            except:
-                continue
-
-        if not results:
-            snippets = re.findall(r'<span class="content-right_[^"]*">(.*?)</span>', html)
+        else:
             for s in snippets[:max_results]:
-                clean = re.sub(r'<[^>]+>', '', s).strip()
+                clean = re.sub(r'<[^>]+>', ' ', s)
+                clean = re.sub(r'\s+', ' ', clean).strip()
                 if len(clean) > 20:
-                    results.append(clean)
+                    results.append(clean[:200])
 
         return results if results else ["(搜索无结果，建议手动查询官方渠道)"]
     except Exception as e:

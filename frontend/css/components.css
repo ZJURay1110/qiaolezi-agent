@@ -1,0 +1,86 @@
+/* 组件：按钮 */
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.btn-primary { background-color: var(--zju-blue); color: #FFFFFF; }
+.btn-primary:hover { background-color: var(--zju-blue-hover); box-shadow: 0 4px 12px rgba(0, 63, 136, 0.2); }
+.btn-secondary { background-color: rgba(255, 255, 255, 0.7); border: 1px solid rgba(0,0,0,0.05); color: var(--text-main); }
+.btn-secondary:hover { background-color: #FFFFFF; border-color: var(--zju-blue); box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+.btn-full-width { width: 100%; margin-bottom: 10px; }
+.titlebar-btn {
+    background: none;
+    border: none;
+    color: #555555 !important;
+    width: 36px;
+    height: 28px;
+    padding: 0;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s;
+    border-radius: 0;
+}
+.titlebar-btn:hover { background-color: #F0F4F8 !important; }
+.titlebar-close:hover { background-color: #E81123 !important; color: #FFFFFF !important; }
+
+/* 状态列表 (历史项风格) */
+.history-item {
+    padding: 12px;
+    border: 1px solid rgba(0,0,0,0.05);
+    margin-bottom: 10px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+    font-weight: 500;
+}
+.history-item:hover { background-color: #FFFFFF; border-color: var(--zju-blue); box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+
+/* 模态框系统 */
+.modal {
+    display: flex;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(5px);
+    align-items: center; justify-content: center;
+    z-index: 1000;
+    opacity: 1; transition: opacity 0.3s;
+}
+.modal.hidden { display: none; opacity: 0; }
+.modal-content {
+    background: var(--bg-color);
+    border-radius: 8px;
+    width: 420px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    border-left: 4px solid var(--zju-blue);
+}
+.modal-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px 24px 0 24px;
+}
+.modal-header h3 { margin: 0; color: var(--zju-blue); font-size: 17px; font-weight: 600; }
+.modal-icon { font-size: 20px; line-height: 1; }
+.modal-body { padding: 20px 24px; }
+.modal-field { margin-bottom: 16px; }
+.modal-label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+.modal-field input, .modal-field select { 
+    width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; outline: none; 
+}
+.modal-field input::placeholder {
+    color: #A0AAB5;
+}
+.modal-field input:focus, .modal-field select:focus { border-color: var(--zju-blue); }
+.modal-footer {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 16px 24px; background-color: #FAFAFA;
+    border-top: 1px solid var(--border-color);
+    border-bottom-right-radius: 8px; border-bottom-left-radius: 4px;
+}

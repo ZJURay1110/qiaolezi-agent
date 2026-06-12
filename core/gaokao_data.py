@@ -21,42 +21,33 @@ def search_realtime(query, max_results=5):
     """
     results = []
     try:
-        # 优先搜索特定来源
-        search_url = "https://www.baidu.com/s?wd=" + urllib.parse.quote(query)
+        search_url = "https://www.sogou.com/web?query=" + urllib.parse.quote(query)
         req = urllib.request.Request(search_url, headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         })
         with urllib.request.urlopen(req, timeout=10) as resp:
             html = resp.read().decode("utf-8", errors="ignore")
 
-        # 提取搜索结果URL
-        urls = re.findall(r'href="(https?://[^"]+)"', html)
-        valid_urls = [u for u in urls if 'baidu.com' not in u and len(u) > 40][:max_results]
+        snippets = re.findall(r'<div class="vrwrap.*?>(.*?)</div></div>', html, flags=re.DOTALL | re.IGNORECASE)
+        for s in snippets[:max_results]:
+            clean = re.sub(r'<[^>]+>', ' ', s)
+            clean = re.sub(r'\s+', ' ', clean).strip()
+            if len(clean) > 30 and any(c.isdigit() for c in clean):
+                results.append(clean[:400])
 
-        for target_url in valid_urls:
-            try:
-                page_req = urllib.request.Request(target_url, headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-                })
-                with urllib.request.urlopen(page_req, timeout=8) as page_resp:
-                    page_html = page_resp.read().decode("utf-8", errors="ignore")
-
-                # 提取可见文字
-                clean = re.sub(r'<script[^>]*>.*?</script>', '', page_html, flags=re.DOTALL)
-                clean = re.sub(r'<style[^>]*>.*?</style>', '', clean, flags=re.DOTALL)
+        if len(results) < 2:
+            body_match = re.search(r'<body[^>]*>(.*?)</body>', html, flags=re.DOTALL | re.IGNORECASE)
+            if body_match:
+                clean = re.sub(r'<script[^>]*>.*?</script>', ' ', body_match.group(1), flags=re.DOTALL)
+                clean = re.sub(r'<style[^>]*>.*?</style>', ' ', clean, flags=re.DOTALL)
                 clean = re.sub(r'<[^>]+>', ' ', clean)
                 clean = re.sub(r'\s+', ' ', clean).strip()
-
-                if len(clean) > 200:
-                    # 尝试找到包含数字的段落（更可能是录取数据）
-                    paras = clean.split('。')
-                    data_paras = [p for p in paras if any(c.isdigit() for c in p) and len(p) > 20]
-                    if data_paras:
-                        results.append('。'.join(data_paras[:5])[:800])
-                    else:
-                        results.append(clean[:500])
-            except:
-                continue
+                paras = clean.split(' ')
+                data_paras = [p for p in paras if any(c.isdigit() for c in p) and len(p) > 20]
+                if data_paras:
+                    results.append(' '.join(data_paras[:5])[:800])
+                else:
+                    results.append(clean[:500])
     except Exception as e:
         return [f"(搜索出错: {e})"]
 

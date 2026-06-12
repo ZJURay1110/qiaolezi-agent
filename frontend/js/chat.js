@@ -1,10 +1,4 @@
-let apiBridge = window.pywebview ? window.pywebview.api : null;
-
-window.addEventListener('pywebviewready', function() {
-    apiBridge = window.pywebview.api;
-    checkApiKey();
-});
-
+// UI 交互与业务逻辑
 const elements = {
     messages: document.getElementById('chat-messages'),
     input: document.getElementById('chat-input'),
@@ -18,7 +12,7 @@ const elements = {
     slotsList: document.getElementById('slots-list')
 };
 
-async function checkApiKey() {
+window.checkApiKey = async function() {
     if(!apiBridge) return;
     const hasKey = await apiBridge.has_api_key();
     if(!hasKey) {
@@ -26,62 +20,13 @@ async function checkApiKey() {
     } else {
         updateSlots();
     }
-}
-
-// 窗口缩放逻辑
-let isResizing = false;
-let currentEdge = null;
-let startX, startY;
-let startWidth, startHeight;
-let resizeTimeout;
-
-document.querySelectorAll('.resize-handle').forEach(handle => {
-    handle.addEventListener('mousedown', (e) => {
-        isResizing = true;
-        currentEdge = e.target.dataset.edge;
-        startX = e.screenX;
-        startY = e.screenY;
-        startWidth = window.outerWidth;
-        startHeight = window.outerHeight;
-        document.body.style.cursor = window.getComputedStyle(e.target).cursor;
-        e.preventDefault();
-    });
-});
-
-document.addEventListener('mousemove', (e) => {
-    if (!isResizing || !apiBridge) return;
-    if (resizeTimeout) return;
-    
-    const dx = e.screenX - startX;
-    const dy = e.screenY - startY;
-    
-    let newWidth = startWidth;
-    let newHeight = startHeight;
-
-    if (currentEdge.includes('e')) newWidth = startWidth + dx;
-    if (currentEdge.includes('s')) newHeight = startHeight + dy;
-    
-    resizeTimeout = setTimeout(() => {
-        if (newWidth >= 800 && newHeight >= 600) {
-            apiBridge.resize_window(newWidth, newHeight);
-        }
-        resizeTimeout = null;
-    }, 40); // 25fps IPC
-});
-
-document.addEventListener('mouseup', () => {
-    if (isResizing) {
-        isResizing = false;
-        currentEdge = null;
-        document.body.style.cursor = 'default';
-    }
-});
+};
 
 function addMessage(role, content) {
     const div = document.createElement('div');
     div.className = `message ${role}`;
     
-    const prefix = role === 'user' ? '你：' : '巧乐兹老师：';
+    const prefix = role === 'user' ? '你：' : '张雪峰老师：';
     const strong = document.createElement('strong');
     strong.textContent = prefix;
     
@@ -125,7 +70,7 @@ async function updateSlots() {
     elements.slotsList.innerHTML = '';
     for(const key in slots) {
         const slot = slots[key];
-        const status = slot.filled ? '✅' : '🔲';
+        const status = slot.filled ? '✅' : '❌';
         const valStr = slot.filled ? slot.value : '(未填)';
         const li = document.createElement('li');
         li.className = 'history-item';
@@ -145,7 +90,7 @@ elements.input.addEventListener('keypress', (e) => {
 elements.btnReset.addEventListener('click', async () => {
     if(apiBridge) {
         await apiBridge.reset_chat();
-        elements.messages.innerHTML = `<div class="message assistant"><div class="bubble"><strong>巧乐兹老师：</strong>已重置对话。说吧，你考了多少分？</div></div>`;
+        elements.messages.innerHTML = `<div class="message assistant"><div class="bubble"><strong>张雪峰老师：</strong>行了，前面的废话翻篇了。重新报上你的省份、分数、位次和选科，咱们从头捋。别再犯迷糊。</div></div>`;
         updateSlots();
     }
 });
@@ -157,8 +102,21 @@ elements.btnSettings.addEventListener('click', async () => {
             elements.apiKeyInput.value = config.api_key;
         }
         elements.providerSelect.value = config.provider;
+        elements.providerSelect.dispatchEvent(new Event('change'));
     }
     elements.modal.classList.remove('hidden');
+});
+
+elements.providerSelect.addEventListener('change', () => {
+    const provider = elements.providerSelect.value;
+    if (provider !== 'deepseek') {
+        elements.apiKeyInput.placeholder = '暂时不支持';
+        elements.apiKeyInput.disabled = true;
+        elements.apiKeyInput.value = '';
+    } else {
+        elements.apiKeyInput.placeholder = '请输入sk=......';
+        elements.apiKeyInput.disabled = false;
+    }
 });
 
 elements.btnSaveSettings.addEventListener('click', async () => {
