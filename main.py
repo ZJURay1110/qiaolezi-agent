@@ -35,6 +35,9 @@ class Api:
             with open(env_path, "r", encoding="utf-8") as f:
                 lines = f.readlines()
         
+        if lines and not lines[-1].endswith('\n'):
+            lines[-1] += '\n'
+        
         # update or add
         with open(env_path, "w", encoding="utf-8") as f:
             prov_found = False
@@ -91,7 +94,7 @@ if __name__ == '__main__':
     
     webview.create_window(
         '巧乐兹志愿顾问', 
-        url=f'file://{frontend_path}', 
+        url=frontend_path, 
         js_api=api,
         width=1000, 
         height=700,
@@ -99,4 +102,7 @@ if __name__ == '__main__':
         frameless=True,
         easy_drag=False
     )
-    webview.start()
+
+
+    # 使用 private_mode=True 强制清除 WebView 缓存，确保 HTML/JS/CSS 更新立刻生效
+    webview.start(private_mode=True)

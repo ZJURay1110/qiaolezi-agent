@@ -21,7 +21,6 @@ pip-delete-this-directory.txt
 .vscode/
 .idea/
 .codegraph/
-.reasonix/
 
 # 运行时生成的数据库/临时缓存
 *.db
@@ -41,3 +40,6 @@ backup/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# 个人笔记（禁止上传）
+env.md

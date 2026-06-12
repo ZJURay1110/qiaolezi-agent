@@ -44,18 +44,24 @@ class SlotManager:
                 self.slots["province"]["filled"] = True
                 updated.append(f"省份→{p}")
 
-        score_match = re.search(r'(\d{3})\s*分', msg)
-        rank_match = re.search(r'(\d{4,7})\s*[位名]', msg)
-        if score_match and not self.slots["score_rank"]["filled"]:
-            self.slots["score_rank"]["value"] = score_match.group(1) + "分"
+        score_match = re.search(r'(\d{3})\s*分|考了\s*(\d{3})', msg)
+        score_val = score_match.group(1) or score_match.group(2) if score_match else None
+        
+        rank_match = re.search(r'(?:位次|排名)(?:大概是?|大约|大概|是)?\s*(\d{1,3}万\d?|\d{3,7})|(\d{1,3}万\d?|\d{3,7})\s*[位名]', msg)
+        rank_val = rank_match.group(1) or rank_match.group(2) if rank_match else None
+
+        if score_val and not self.slots["score_rank"]["filled"]:
+            self.slots["score_rank"]["value"] = score_val + "分"
             self.slots["score_rank"]["filled"] = True
-            updated.append(f"分数→{score_match.group(1)}分")
-        if rank_match and not self.slots["score_rank"]["filled"]:
-            self.slots["score_rank"]["value"] = "位次" + rank_match.group(1)
+            updated.append(f"分数→{score_val}分")
+            
+        if rank_val and not self.slots["score_rank"]["filled"]:
+            self.slots["score_rank"]["value"] = "位次" + rank_val
             self.slots["score_rank"]["filled"] = True
-            updated.append(f"位次→{rank_match.group(1)}")
-        if rank_match and self.slots["score_rank"]["filled"] and "位次" not in self.slots["score_rank"]["value"]:
-            self.slots["score_rank"]["value"] += " / 位次" + rank_match.group(1)
+            updated.append(f"位次→{rank_val}")
+        elif rank_val and self.slots["score_rank"]["filled"] and "位次" not in self.slots["score_rank"]["value"]:
+            self.slots["score_rank"]["value"] += " / 位次" + rank_val
+            updated.append(f"位次→{rank_val}")
 
         for subj in ["物理", "历史", "物化生", "物化地", "物化政", "物生政",
                       "史政地", "史政生", "史地生", "理科", "文科"]:
@@ -74,11 +80,18 @@ class SlotManager:
                 break
 
         for fw in ["电力", "电网", "铁路", "医生", "教师", "老师", "做生意",
-                    "公务员", "烟草", "石油", "普通家庭", "没资源"]:
+                    "公务员", "烟草", "石油", "普通家庭", "没资源", "工薪", "没什么资源", "没啥资源"]:
             if fw in msg and not self.slots["family"]["filled"]:
                 self.slots["family"]["value"] = fw
                 self.slots["family"]["filled"] = True
                 updated.append(f"家庭→{fw}")
+                break
+
+        for interest in ["计算机", "电气", "电子", "医学", "师范", "法学", "金融", "财经", "管理", "外语", "机械", "土木", "生化环材", "农林", "艺术", "体育"]:
+            if interest in msg and not self.slots["interest"]["filled"]:
+                self.slots["interest"]["value"] = interest
+                self.slots["interest"]["filled"] = True
+                updated.append(f"兴趣→{interest}")
                 break
 
         for g in ["就业", "考公", "考研", "稳定", "高薪", "赚钱", "深造", "出国"]:
